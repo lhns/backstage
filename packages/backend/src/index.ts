@@ -31,6 +31,10 @@ backend.add(import('@backstage/plugin-search-backend-module-catalog'));
 // kubernetes plugin
 backend.add(import('@backstage/plugin-kubernetes-backend'));
 
+// events and signals plugins (user settings storage depends on signals)
+backend.add(import('@backstage/plugin-events-backend'));
+backend.add(import('@backstage/plugin-signals-backend'));
+
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));
 

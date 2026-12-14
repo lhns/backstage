@@ -29,14 +29,14 @@ When overriding `command`/`args` keep all three `--config` flags.
 `app-config.yaml` holds development defaults (in-memory SQLite, guest sign-in).
 `app-config.production.yaml` reads these environment variables:
 
-| Variable            | Meaning                                                      |
-| ------------------- | ------------------------------------------------------------ |
+| Variable            | Meaning                                                             |
+| ------------------- | ------------------------------------------------------------------- |
 | `APP_BASE_URL`      | Public URL of the app, used for `app.baseUrl` and `backend.baseUrl` |
-| `POSTGRES_HOST`     | Postgres host                                                |
-| `POSTGRES_PORT`     | Postgres port                                                |
-| `POSTGRES_USER`     | Postgres role                                                |
-| `POSTGRES_PASSWORD` | Its password                                                 |
-| `POSTGRES_DB`       | The single database every plugin gets a schema in            |
+| `POSTGRES_HOST`     | Postgres host                                                       |
+| `POSTGRES_PORT`     | Postgres port                                                       |
+| `POSTGRES_USER`     | Postgres role                                                       |
+| `POSTGRES_PASSWORD` | Its password                                                        |
+| `POSTGRES_DB`       | The single database every plugin gets a schema in                   |
 
 The database client is `pg` with `pluginDivisionMode: schema`: one database, one schema per plugin.
 The role needs `CREATE` on that database but no `CREATEDB`; see "Database" below.
@@ -135,9 +135,9 @@ The image runs as the `node` user (uid 1000), `NODE_ENV=production`, and listens
 Readiness: `GET /.backstage/health/v1/readiness`. All base images are pinned by digest; Renovate keeps
 them and the `@backstage/*` packages up to date.
 
-The Dockerfile only needs files tracked in git except that `packages/app/public` icons (PNG) are
-optional: if the build context omits `*.png`, the build still succeeds and only the favicon and
-touch-icon links 404.
+The build needs nothing that a source archive typically strips (`.git`, `.github`, `.gitignore`, `*.png`).
+Without the PNGs in `packages/app/public` the image still builds; only the PNG favicon and touch-icon
+links 404.
 
 ## License
 

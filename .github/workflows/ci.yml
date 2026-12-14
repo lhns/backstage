@@ -1,8 +1,13 @@
 name: CI
 
+# pull request -> checks, and the image is built but not pushed
+# push to main -> ghcr.io/<owner>/backstage:sha-<short>
+# tag vX.Y.Z   -> ghcr.io/<owner>/backstage:X.Y.Z
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -23,5 +28,29 @@ jobs:
       - run: yarn test:all
         env:
           CI: 'true'
-      - name: Build image (no push)
-        run: docker build .
+
+  image:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: |
+          set -eu
+          # Links the package to this repo, so it takes the repo's visibility and access.
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t backstage:build .
+      - name: Push
+        if: github.event_name == 'push'
+        run: |
+          set -eu
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag=${GITHUB_REF_NAME#v}; else tag=sha-$(git rev-parse --short HEAD); fi
+          docker tag backstage:build "ghcr.io/$owner/backstage:$tag"
+          docker push "ghcr.io/$owner/backstage:$tag"

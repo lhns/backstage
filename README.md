@@ -139,6 +139,17 @@ The build needs nothing that a source archive typically strips (`.git`, `.github
 Without the PNGs in `packages/app/public` the image still builds; only the PNG favicon and touch-icon
 links 404.
 
+## Releasing
+
+`.github/workflows/ci.yml` builds the image after the checks pass, and pushes it to
+`ghcr.io/<owner>/backstage` only on a push:
+
+- every push to `main` publishes `sha-<short commit>`;
+- a tag `vX.Y.Z` publishes `X.Y.Z`.
+
+There is no `latest`: a deployment pins a tag and its digest. Pull requests build the image without
+pushing it. The image is `linux/amd64` only.
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).

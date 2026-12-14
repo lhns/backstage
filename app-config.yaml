@@ -1,0 +1,98 @@
+# Development defaults. Production overrides live in app-config.production.yaml;
+# a deployment adds a third file for anything environment-specific.
+app:
+  title: Backstage
+  baseUrl: http://localhost:3000
+
+  # Discover frontend plugins from packages/app/package.json
+  packages: all
+
+  extensions:
+    # Serve the catalog as the landing page.
+    - page:catalog:
+        config:
+          path: /
+
+organization:
+  name: My Organization
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  # In-memory SQLite for `yarn start` only; production uses Postgres.
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+
+auth:
+  # "development" selects guest sign-in in the frontend; production uses the proxy.
+  environment: development
+  providers:
+    # Local development only. Not for production.
+    guest: {}
+
+    # Header sign-in behind an authenticating reverse proxy, see README.
+    # Enabled by the deployment's config file, e.g.:
+    # oauth2Proxy:
+    #   signIn:
+    #     resolvers:
+    #       - resolver: headerMatchingUserEntityName
+    #         header: remote-user
+
+catalog:
+  rules:
+    - allow: [Component, System, API, Resource, Location, User, Group]
+  locations: []
+
+  # providers:
+  #   ldapOrg:
+  #     default:
+  #       target: ldaps://ldap.example.org:636
+  #       bind:
+  #         dn: uid=readonly,ou=people,dc=example,dc=org
+  #         secret: ${LDAP_BIND_PASSWORD}
+  #       schedule:
+  #         frequency: { minutes: 30 }
+  #         timeout: { minutes: 3 }
+  #       users:
+  #         dn: ou=people,dc=example,dc=org
+  #         options:
+  #           scope: sub
+  #           filter: (objectClass=person)
+  #         map:
+  #           rdn: uid
+  #           name: uid
+  #           displayName: cn
+  #           email: mail
+  #           memberOf: memberOf
+  #       groups:
+  #         dn: ou=groups,dc=example,dc=org
+  #         options:
+  #           scope: sub
+  #           filter: (objectClass=groupOfUniqueNames)
+  #         map:
+  #           rdn: cn
+  #           name: cn
+  #           displayName: cn
+  #           members: member
+
+# kubernetes:
+#   serviceLocatorMethod:
+#     type: multiTenant
+#   clusterLocatorMethods:
+#     - type: config
+#       clusters:
+#         - name: local
+#           url: https://kubernetes.default.svc
+#           # Without serviceAccountToken the pod's own service account is used.
+#           authProvider: serviceAccount
+
+permission:
+  enabled: true

@@ -1,0 +1,25 @@
+# Generic production defaults, loaded after app-config.yaml.
+# Environment-specific settings go in an additional --config file.
+app:
+  baseUrl: ${APP_BASE_URL}
+
+backend:
+  baseUrl: ${APP_BASE_URL}
+  listen: ':7007'
+  database:
+    client: pg
+    pluginDivisionMode: schema
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: ${POSTGRES_DB}
+
+auth:
+  environment: production
+  providers:
+    guest: null
+
+catalog:
+  locations: []

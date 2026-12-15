@@ -45,6 +45,8 @@ jobs:
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             -t backstage:build .
+      - name: Smoke-test TechDocs' mkdocs
+        run: docker run --rm --entrypoint sh backstage:build -c 'mkdocs --version && python3 -c "import techdocs_core"'
       - name: Push
         if: github.event_name == 'push'
         run: |

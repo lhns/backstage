@@ -33,6 +33,17 @@ RUN yarn build:backend
 FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7
 
 ENV NODE_ENV=production
+
+# mkdocs for TechDocs' local generator, installed from the hash-locked requirements.
+# Trixie's Python is externally managed, hence the venv.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 python3-venv && \
+    rm -rf /var/lib/apt/lists/*
+COPY techdocs/requirements.txt /opt/techdocs/requirements.txt
+RUN python3 -m venv /opt/techdocs/venv && \
+    /opt/techdocs/venv/bin/pip install --no-cache-dir --require-hashes -r /opt/techdocs/requirements.txt
+ENV PATH=/opt/techdocs/venv/bin:$PATH
+
 WORKDIR /app
 RUN chown node:node /app
 USER node

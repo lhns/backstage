@@ -1,0 +1,4 @@
+# Regenerate requirements.txt (hashes, for the image's Python):
+#   uv pip compile techdocs/requirements.in --python-version 3.13 \
+#     --python-platform x86_64-manylinux_2_28 --generate-hashes --no-header -o techdocs/requirements.txt
+mkdocs-techdocs-core==2.0.0

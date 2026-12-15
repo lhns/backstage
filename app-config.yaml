@@ -100,6 +100,9 @@ techdocs:
   builder: local
   generator:
     runIn: local
+    # A docs dir with only a README.md builds: it becomes docs/index.md.
+    mkdocs:
+      legacyCopyReadmeMdToIndexMd: true
   publisher:
     type: local
 

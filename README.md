@@ -6,9 +6,10 @@ environment-specific is supplied at deploy time.
 
 ## Plugins
 
-Catalog, catalog graph, org, Kubernetes (frontend and backend), search (Postgres engine, catalog
-collator), user settings, permission (the stock allow-all policy), auth, and the LDAP org provider
-for the catalog. There is no TechDocs, scaffolder, GitHub integration, notifications or signals.
+Catalog, catalog graph, org, Kubernetes (frontend and backend), TechDocs, a Flux tab (this repo's
+own, below), search (Postgres engine, catalog collator), user settings, signals, permission (the
+stock allow-all policy), auth, and the LDAP org provider for the catalog. There is no scaffolder,
+GitHub integration or notifications.
 
 ## Configuration
 
@@ -87,6 +88,36 @@ Without `serviceAccountToken` the plugin uses the pod's mounted service account,
 must bind that service account to a read-only `ClusterRole` (get/list/watch on the workload, service
 and ingress resources, plus nodes, namespaces and pods metrics if wanted; see the
 [Backstage docs](https://backstage.io/docs/features/kubernetes/configuration#role-based-access-control)).
+
+Everything the plugin can read, every signed-in user can read through its proxy.
+
+### TechDocs
+
+The `local` builder with the `local` publisher: the backend runs `mkdocs` itself (the image carries
+it in a venv, from the hash-locked `techdocs/requirements.txt`) and builds an entity's site on first
+view, and again on a view at least a minute after the last build. Sites live on local disk and are
+rebuilt after a restart.
+
+With a `dir:` `backstage.io/techdocs-ref` on an entity from a `file` location, the docs directory must
+be **writable**: TechDocs writes a default `mkdocs.yml` and `docs/index.md` (from `README.md`) into
+it when they are missing.
+
+### Flux
+
+An entity tab lists Flux objects, read through the Kubernetes plugin's proxy. The annotation names
+Flux Kustomizations, comma-separated, as `namespace/name`, or `namespace` for all in it:
+
+```yaml
+metadata:
+  annotations:
+    flux-view/kustomizations: flux-system/apps
+```
+
+The tab shows those, and the Kustomizations and HelmReleases they applied (by the
+`kustomize.toolkit.fluxcd.io/name` and `namespace` labels Flux sets), in every configured cluster.
+Read-only: the service account needs get/list on `kustomizations.kustomize.toolkit.fluxcd.io` and
+`helmreleases.helm.toolkit.fluxcd.io`, cluster-wide. Not the community Flux plugin: it queries one
+namespace per entity, as the Kubernetes plugin does, and has no new-frontend-system entry.
 
 ## Authentication and the security contract
 

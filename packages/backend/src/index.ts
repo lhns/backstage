@@ -35,6 +35,9 @@ backend.add(import('@backstage/plugin-kubernetes-backend'));
 backend.add(import('@backstage/plugin-events-backend'));
 backend.add(import('@backstage/plugin-signals-backend'));
 
+// techdocs plugin: builds with the image's mkdocs (techdocs.generator.runIn: local)
+backend.add(import('@backstage/plugin-techdocs-backend'));
+
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));
 

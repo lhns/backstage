@@ -94,5 +94,14 @@ catalog:
 #           # Without serviceAccountToken the pod's own service account is used.
 #           authProvider: serviceAccount
 
+# Builds on first view with the mkdocs on PATH (the image has it; locally:
+# pip install -r techdocs/requirements.txt) and keeps the sites on local disk.
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+  publisher:
+    type: local
+
 permission:
   enabled: true
